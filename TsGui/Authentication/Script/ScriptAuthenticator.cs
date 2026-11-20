@@ -37,7 +37,6 @@ namespace TsGui.Authentication.Script
         public event AuthValueChanged AuthStateChanged;
 
         private int _runningCount = 0;
-        private Task _processingTask;
         private PoshScript _script;
         private bool _exceptionOnError = true;
         private AuthState _state = AuthState.NotAuthed;
@@ -103,66 +102,62 @@ namespace TsGui.Authentication.Script
 
         public async Task<AuthenticationResult> AuthenticateAsync()
         {
-            PSDataCollection<PSObject> results = null;
             this._runningCount++;
+
+            if (this._runningCount > 1)
+            //if the script is currently processing, return an 'authenticating' state.
+            {
+                Log.Warn($"Authentication script action {this._script.Name} run {this._runningCount} times before finishing. Cancelling...");
+                return new AuthenticationResult(AuthState.Authenticating, null);
+            }
+
+
+
+            PSDataCollection<PSObject> results = null;
             AuthState newstate = AuthState.AccessDenied;
             ScriptAuthObject authObj = null;
+            this.SetState(AuthState.Authenticating);
+            try
+            {
+                var userParam = new Parameter("Username", this.UsernameSource.Username);
+                var pwParam = new SecureStringParameter("Password", this.PasswordSource);
+                var runtimeParams = new List<IParameter> { userParam, pwParam };
 
-            if (this._processingTask == null)
+                await this._script.RunScriptAsync(runtimeParams);
+                results = this._script.Result.ReturnedObject;
+            }
+            catch (Exception e)
+            {
+                if (this._exceptionOnError)
+                {
+                    throw new KnownException($"PowerShell query {this._script.Path} caused an error: {Environment.NewLine}", e.Message);
+                }
+                else
+                {
+                    Log.Error(e, $"PowerShell query {this._script.Path} caused an error: {e.Message}");
+                }
+            }
+
+            //Now go through the objects returned by the script, and add the relevant values to the auth object. 
+            if (results != null)
             {
                 try
                 {
-                    var userParam = new Parameter("Username", this.UsernameSource.Username);
-                    var pwParam = new SecureStringParameter("Password", this.PasswordSource);
-                    var runtimeParams = new List<IParameter> { userParam, pwParam };
-
-                    this._processingTask = this._script.RunScriptAsync(runtimeParams);
-                    await this._processingTask;
-                    results = this._script.Result.ReturnedObject;
+                    authObj = ScriptAuthObject.GetAuthFromPosh(results);
                 }
                 catch (Exception e)
                 {
-                    if (this._exceptionOnError)
+                    var submessage = $"{Environment.NewLine}Check that script returns the authentication object in the correct format. ";
+                    if (this._script.IsInlineScript)
                     {
-                        throw new KnownException($"PowerShell query {this._script.Path} caused an error: {Environment.NewLine}", e.Message);
+                        throw new KnownException($"Couldn't process results of PowerShell script: {Environment.NewLine}{this._script.ScriptContent}{submessage}{Environment.NewLine}Error: ", e.Message);
                     }
                     else
                     {
-                        Log.Error(e, $"PowerShell query {this._script.Path} caused an error: {e.Message}");
+                        throw new KnownException($"Couldn't process results of PowerShell script {this._script.Path}{submessage}{Environment.NewLine}Error: ", e.Message);
                     }
                 }
-
-                //Now go through the objects returned by the script, and add the relevant values to the auth object. 
-                if (results != null)
-                {
-                    try
-                    {
-                        authObj = ScriptAuthObject.GetAuthFromPosh(results);
-                    }
-                    catch (Exception e)
-                    {
-                        var submessage = $"{Environment.NewLine}Check that script returns the authentication object in the correct format. ";
-                        if (this._script.IsInlineScript)
-                        {
-                            throw new KnownException($"Couldn't process results of PowerShell script: {Environment.NewLine}{this._script.ScriptContent}{submessage}{Environment.NewLine}Error: ", e.Message);
-                        }
-                        else
-                        {
-                            throw new KnownException($"Couldn't process results of PowerShell script {this._script.Path}{submessage}{Environment.NewLine}Error: ", e.Message);
-                        }
-                    }
-                }
-
-                this._processingTask = null;
             }
-            //if the script is currently processing, wait for it to finish, then return the results from the other run
-            else
-            {
-                Log.Warn($"Authentication script {this._script.Name} run multiple times, run count: {this._runningCount}");
-                await this._processingTask;
-            }
-            
-            this._runningCount--;
 
             //script processing finished. check the result. 
             if (authObj != null)
@@ -217,6 +212,9 @@ namespace TsGui.Authentication.Script
             }
 
             this.SetState(newstate);
+            Log.Debug($"Script auth: state set to {newstate}");
+            
+            this._runningCount = 0;
 
             var result = new AuthenticationResult(newstate, authObj?.GroupMemberships);
             return result;

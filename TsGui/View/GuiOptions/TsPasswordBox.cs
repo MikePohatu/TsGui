@@ -52,11 +52,12 @@ namespace TsGui.View.GuiOptions
         private string _authorizationfailuremessage = "Authorization failed";
         private string _nopasswordmessage = "Password cannot be empty";
         private string _nologinmessage = "Please login";
+        private string _authenticatingmessage = "Authenticating...";
         private static SolidColorBrush _greenbrush = new SolidColorBrush(Colors.Green);
         private static SolidColorBrush _hovergreenbrush = new SolidColorBrush(Colors.OliveDrab);
 
-        private static SolidColorBrush _orangebrush = new SolidColorBrush(Colors.Orange);
-        private static SolidColorBrush _hoverorangebrush = new SolidColorBrush(Colors.DarkOrange);
+        private static SolidColorBrush _authingBrush = new SolidColorBrush(Colors.DimGray);
+        private static SolidColorBrush _authingHoverBrush = new SolidColorBrush(Colors.DarkGray);
 
         //Properties
         #region
@@ -135,6 +136,7 @@ namespace TsGui.View.GuiOptions
             this._authenticationfailuremessage = XmlHandler.GetStringFromXml(inputxml, "AuthenticationWarning", this._authenticationfailuremessage);
             this._nopasswordmessage = XmlHandler.GetStringFromXml(inputxml, "NoPasswordMessage", this._nopasswordmessage);
             this._nologinmessage = XmlHandler.GetStringFromXml(inputxml, "NoLoginMessage", this._nologinmessage);
+            this._authenticatingmessage = XmlHandler.GetStringFromXml(inputxml, "AuthenticatingMessage", this._authenticatingmessage);
             this._expose = XmlHandler.GetBoolFromXml(inputxml, "ExposePassword", this._expose);
             this._allowempty = XmlHandler.GetBoolFromXml(inputxml, "AllowEmpty", this._allowempty);
 
@@ -170,6 +172,13 @@ namespace TsGui.View.GuiOptions
                     this.ValidationHandler.ToolTipHandler.Clear();
                     this.ControlStyle.BorderBrush = _greenbrush;
                     this.ControlStyle.MouseOverBorderBrush = _hovergreenbrush;
+                }
+                else if (this._authenticator.State == AuthState.Authenticating)
+                {
+                    this.ValidationHandler.ToolTipHandler.Clear();
+                    this.ValidationText = this._authenticatingmessage;
+                    this.ControlStyle.BorderBrush = _authingBrush;
+                    this.ControlStyle.MouseOverBorderBrush = _authingHoverBrush;
                 }
                 else if (this._authenticator.State == AuthState.NotAuthed)
                 {
