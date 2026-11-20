@@ -218,7 +218,7 @@ namespace TsGui.Authentication.Script
 
             this.SetState(newstate);
 
-            var result = new AuthenticationResult(newstate, authObj.GroupMemberships);
+            var result = new AuthenticationResult(newstate, authObj?.GroupMemberships);
             return result;
         }
 
