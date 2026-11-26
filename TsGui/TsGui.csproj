@@ -297,6 +297,10 @@
     <Compile Include="View\Layout\ParentLayoutElement.cs" />
     <Compile Include="View\Layout\StyleLibrary.cs" />
     <Compile Include="View\Layout\StyleTree.cs" />
+    <Compile Include="View\Layout\TsExpander.cs" />
+    <Compile Include="View\Layout\TsExpanderUI.xaml.cs">
+      <DependentUpon>TsExpanderUI.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\Layout\UIContainer.cs" />
     <Compile Include="View\Symbols\SymbolFactory.cs" />
     <Compile Include="View\Symbols\TsFolderUI.xaml.cs">
@@ -429,6 +433,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="View\Layout\ConsoleOutput.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="View\Layout\TsExpanderUI.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -82,21 +82,28 @@ namespace TsGui
                     newOption = GuiFactory.CreateGuiOption(x, parent);
                     if (newOption == null) { continue; }
                     this._options.Add(newOption);
-
-                    RowDefinition rowdef = new RowDefinition();
-                    rowdef.Height = GridLength.Auto;
-                    this._columnpanel.RowDefinitions.Add(rowdef);
-                    Grid.SetRow(newOption.UserControl, this._rowindex);
-
-                    this._columnpanel.Children.Add(newOption.UserControl);
-
-                    this._rowindex++;
+                    this.AddRow(newOption.UserControl);
                 }
                 else if (x.Name == "Container")
                 {
                     new UIContainer(this, x);
                 }
+                else if (x.Name == "Expander")
+                {
+                    var expander = new TsExpander(this, x);
+                    this.AddRow(expander.UserControl);
+                }
             }
+        }
+
+        private void AddRow(UserControl userControl)
+        {
+            RowDefinition rowdef = new RowDefinition();
+            rowdef.Height = GridLength.Auto;
+            this._columnpanel.RowDefinitions.Add(rowdef);
+            Grid.SetRow(userControl, this._rowindex);
+            this._columnpanel.Children.Add(userControl);
+            this._rowindex++;
         }
     }
 }
