@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:TsGui.View.Layout"
              mc:Ignorable="d" 
-             d:DesignHeight="50" d:DesignWidth="400">
+             d:DesignHeight="50" d:DesignWidth="400" Style="{StaticResource ExpanderStyle}">
     <Expander Header="{Binding Header}" Width="{Binding Style.Width}" Height="{Binding Style.Height}" ToolTip="{Binding HelpText, Converter={StaticResource XmlStringLine}}" 
           Margin="{Binding Style.Margin}">
         <StackPanel x:Name="stackPanel" />

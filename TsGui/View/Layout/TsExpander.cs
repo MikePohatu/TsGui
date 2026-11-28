@@ -12,7 +12,6 @@ namespace TsGui.View.Layout
 {
     public class TsExpander : ParentLayoutElement
     {
-        public List<IGuiOption> Options = new List<IGuiOption>();
         public TsExpanderUI UserControl { get; private set; } = new TsExpanderUI();
 
 
@@ -28,7 +27,7 @@ namespace TsGui.View.Layout
         }
 
         //constructors
-        public TsExpander(ParentLayoutElement Parent, XElement InputXml)
+        public TsExpander(XElement InputXml, ParentLayoutElement Parent): base(Parent)
         {
             this.UserControl.DataContext = this;
             this.LoadXml(InputXml, Parent);
@@ -40,23 +39,30 @@ namespace TsGui.View.Layout
 
             this.Header = XmlHandler.GetStringFromXml(InputXml, "Header", this.Header);
 
-            IGuiOption newOption;
-
             //now read in the options and add to a dictionary for later use
             //do this last so the event subscriptions don't get setup too early (no toggles fired 
             //until everything is loaded.
             foreach (XElement x in InputXml.Elements())
             {
-                if (x.Name == "GuiOption")
+                switch (x.Name.ToString())
                 {
-                    newOption = GuiFactory.CreateGuiOption(x, this);
-                    if (newOption == null) { continue; }
-                    this.Options.Add(newOption);
-                    this.UserControl.stackPanel.Children.Add(newOption.UserControl);
-                }
-                else if (x.Name == "Container")
-                {
-                    new UIContainer(this, x);
+                    case "Row":
+                        var row = new TsRow(x, this);
+                        if (row == null) { continue; }
+                        this.UserControl.stackPanel.Children.Add(row.Panel);
+                        break;
+                    case "Column":
+                        var col = new TsColumn(x, this);
+                        if (col == null) { continue; }
+                        this.UserControl.stackPanel.Children.Add(col.Panel);
+                        break;
+                    case "GuiOption":
+                        var newOption = GuiFactory.CreateGuiOption(x, this);
+                        if (newOption == null) { continue; }
+                        this.UserControl.stackPanel.Children.Add(newOption.UserControl);
+                        break;
+                    default:
+                        throw new Exception("Unknown element in TsExpander: " + x.Name.ToString());
                 }
             }
         }

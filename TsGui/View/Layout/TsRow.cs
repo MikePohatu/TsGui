@@ -38,15 +38,13 @@ namespace TsGui.View.Layout
         //properties
         #region
         public List<IGuiOption> Options { get { return this._options; } }
-        public int Index { get; set; }
         public Grid Panel { get { return this._rowpanel; } }
         #endregion
 
         //constructor
         #region
-        public TsRow (XElement SourceXml,int PageIndex, ParentLayoutElement Parent): base (Parent)
+        public TsRow (XElement SourceXml, ParentLayoutElement Parent): base (Parent)
         {
-            this.Index = PageIndex;
             this._rowpanel = new Grid();
             this._rowpanel.Name = "_rowpanel";
             this._rowpanel.DataContext = this;
@@ -74,7 +72,7 @@ namespace TsGui.View.Layout
             {
                 if (x.Name == "Column")
                 {
-                    TsColumn c = new TsColumn(x, colIndex, parent);
+                    TsColumn c = new TsColumn(x, parent);
 
                     this._columns.Add(c);
 
@@ -90,7 +88,7 @@ namespace TsGui.View.Layout
                 }
                 else if (x.Name == "Container")
                 {
-                    new UIContainer(this, x);
+                    new UIContainer(x, this);
                 }
             }
         }

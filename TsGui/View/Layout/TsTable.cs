@@ -71,7 +71,7 @@ namespace TsGui.View.Layout
             {
                 foreach (XElement xrow in xlist)
                 {
-                    this.CreateRow(xrow, _rowcount);
+                    this.CreateRow(xrow);
                     this._rowcount++;
                 }
             }
@@ -87,13 +87,13 @@ namespace TsGui.View.Layout
                 {
                     x.Add(xColumn);
                 }
-                if (x.Elements() != null) { this.CreateRow(x, 0); }
+                if (x.Elements() != null) { this.CreateRow(x); }
             }
         }
 
-        private void CreateRow(XElement InputXml, int Index)
+        private void CreateRow(XElement InputXml)
         {
-            TsRow r = new TsRow(InputXml, Index, this._parent);
+            TsRow r = new TsRow(InputXml, this._parent);
             this._rows.Add(r);
         }
 
