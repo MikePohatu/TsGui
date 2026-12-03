@@ -1,10 +1,30 @@
 ﻿$version = '2.4.0.6'
 
+<#Make sure to create artifact-signing.json in the same folder as this script with the following content:
+{
+  "Endpoint": "endpoint",
+  "CodeSigningAccountName": "account name",
+  "CertificateProfileName": "profile name",
+  "CorrelationId": "{{correlationId}}",
+  "ExcludeCredentials": [
+     "ManagedIdentityCredential",
+     "WorkloadIdentityCredential",
+     "SharedTokenCacheCredential",
+     "VisualStudioCredential",
+     "VisualStudioCodeCredential",
+     "AzureCliCredential",
+     "AzureDeveloperCliCredential",
+     "InteractiveBrowserCredential"
+ ]
+}
+#>
+
 Function SignAssembliesInPath {
     Param(
         [Parameter(Mandatory=$true)][string]$PackagePath,
         [string]$SignPath='C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64',
-        [string]$Description
+        [string]$Description,
+        [string]$ArtifactSigningJsonPath="$PSScriptRoot\artifact-signing-current.json"
     )
 
     $assemblies = Get-ChildItem $PackagePath -Recurse -Include ('*.exe', '*.dll') | Foreach-Object {
@@ -15,7 +35,9 @@ Function SignAssembliesInPath {
 
     if ($assemblies) {
         $signer = "$SignPath\signtool.exe"
-        [Array]$signparams = "sign","/v","/n","20Road Limited","/d",$Description,"/du","https://20road.com","/tr","http://ts.ssl.com","/td","SHA256","/fd","SHA256"
+        [Array]$signparams = "sign","/v","/d",$Description,"/du","https://20road.com","/tr",
+            "http://timestamp.acs.microsoft.com","/td","SHA256","/fd","SHA256","/dmdf","$PSScriptRoot\artifact-signing.json",
+            "/dlib", "$($env:LOCALAPPDATA)\Microsoft\MicrosoftArtifactSigningClientTools\Azure.CodeSigning.Dlib.dll"
         $signparams += $assemblies
 
         & $signer $signparams
@@ -176,7 +198,16 @@ Get-FileHash "$($ReleaseRootPath)\$($productName)_$($version).zip" -Algorithm MD
 $confirm = Read-Host -Prompt "Do you want to sign binaries?[y/n]"
 if ( $confirm -match "[yY]" ) { 
     Write-Host "Signing assemblies"
-    SignAssembliesInPath -PackagePath $ProductReleasePath -Description $productName
+    
+    #update correlation id in artifact-signing.json
+    $correlationId = "$(Get-Date -Format "yyyyMMdd_HHmmss")_$version"
+    $referenceJson = "$PSScriptRoot\artifact-signing.json"
+    $currentJson = "$PSScriptRoot\artifact-signing-current.json"
+    Get-Content -Path $referenceJson | ForEach-Object { $_ -replace "{{correlationId}}", $correlationId } | Set-Content -Path $currentJson -Force
+
+    Connect-AzAccount
+
+    SignAssembliesInPath -PackagePath $ProductReleasePath -Description $productName -ArtifactSigningJsonPath $currentJson
 
     $appstatus = VerifyAssembliesInPath -PackagePath $ProductReleasePath
 
