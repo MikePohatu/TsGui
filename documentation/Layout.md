@@ -7,6 +7,7 @@
 * [Column](#column)
 * [GuiOptions](#guioptions)
 * [Containers](#containers)
+* [Expanders](#expanders)
 
 ## Overview
 TsGui is built around a grid structure with rows and columns similar to an HTML table:
@@ -122,4 +123,26 @@ For example, in the configuration below, the ```<Container>``` element contains 
     </GuiOption>
 </Container>
 
+```
+
+## Expanders
+An Expander is a [WPF control](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/expander) that allows a you to view a header and expand that header to see further details, or collapse a section up to a header. Expanders require version 2.4.0.7 or above.
+
+An Expander has a header, and one or more child elements of type [Row](#row), [Column](#column), or [GuiOption](/documentation/options/README.md#guioptions).
+
+```xml
+<Expander Header="Applications">
+    <GuiOption Type="CheckBox">
+        <Variable>app_Office</Variable>
+        <Label>Office 365</Label>
+        <HAlign>right</HAlign>
+        <Checked />
+    </GuiOption>
+
+    <GuiOption Type="CheckBox">
+        <Variable>app_AdobeCC</Variable>
+        <Label>Adobe Creative Cloud</Label>
+        <HAlign>right</HAlign>
+    </GuiOption>
+</Expander>
 ```
