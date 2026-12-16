@@ -1,4 +1,4 @@
-﻿$version = '2.4.0.6'
+﻿$version = '2.4.0.7'
 
 <#Make sure to create artifact-signing.json in the same folder as this script with the following content:
 {
