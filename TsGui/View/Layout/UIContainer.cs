@@ -26,7 +26,7 @@ namespace TsGui.View.Layout
     public class UIContainer : ParentLayoutElement
     {
         //constructors
-        public UIContainer(ParentLayoutElement Parent, XElement InputXml) : base(Parent)
+        public UIContainer(XElement InputXml, ParentLayoutElement Parent) : base(Parent)
         {
             this.LoadXml(InputXml);
         }

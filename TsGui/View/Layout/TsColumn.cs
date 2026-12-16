@@ -38,7 +38,6 @@ namespace TsGui
 
         //properties
         #region
-        public int Index { get; set; }
         public List<IGuiOption> Options { get { return this._options; } }
         public Grid Panel { get { return this._columnpanel; } }
         
@@ -46,9 +45,8 @@ namespace TsGui
 
         //constructor
         #region
-        public TsColumn (XElement SourceXml,int PageIndex, ParentLayoutElement Parent) :base (Parent)
+        public TsColumn (XElement SourceXml, ParentLayoutElement Parent) :base (Parent)
         {
-            this.Index = PageIndex;
             this._columnpanel = new Grid();
             this._columnpanel.Name = "_columnpanel";
             this._columnpanel.DataContext = this;
@@ -82,21 +80,28 @@ namespace TsGui
                     newOption = GuiFactory.CreateGuiOption(x, parent);
                     if (newOption == null) { continue; }
                     this._options.Add(newOption);
-
-                    RowDefinition rowdef = new RowDefinition();
-                    rowdef.Height = GridLength.Auto;
-                    this._columnpanel.RowDefinitions.Add(rowdef);
-                    Grid.SetRow(newOption.UserControl, this._rowindex);
-
-                    this._columnpanel.Children.Add(newOption.UserControl);
-
-                    this._rowindex++;
+                    this.AddRow(newOption.UserControl);
                 }
                 else if (x.Name == "Container")
                 {
-                    new UIContainer(this, x);
+                    new UIContainer(x, this);
+                }
+                else if (x.Name == "Expander")
+                {
+                    var expander = new TsExpander(x, this);
+                    this.AddRow(expander.UserControl);
                 }
             }
+        }
+
+        private void AddRow(UserControl userControl)
+        {
+            RowDefinition rowdef = new RowDefinition();
+            rowdef.Height = GridLength.Auto;
+            this._columnpanel.RowDefinitions.Add(rowdef);
+            Grid.SetRow(userControl, this._rowindex);
+            this._columnpanel.Children.Add(userControl);
+            this._rowindex++;
         }
     }
 }

@@ -18,5 +18,5 @@
 #endregion
 namespace TsGui.Authentication
 {
-    public enum AuthState { NotAuthed, AccessDenied, Authorised, NotAuthorised, AuthError, NoPassword }
+    public enum AuthState { NotAuthed, Authenticating, AccessDenied, Authorised, NotAuthorised, AuthError, NoPassword }
 }

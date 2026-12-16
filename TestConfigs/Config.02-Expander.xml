@@ -1,4 +1,4 @@
-<TsGui>
+<TsGui LiveData="TRUE" >
 	<!-- The showgridlines option is used for assisting with layout design
 	<ShowGridLines /> 
 	-->
@@ -205,38 +205,36 @@
 			<ControlWidth>80</ControlWidth>
 
 			<!-- GuiOptions -->
-			<GuiOption Type="Heading">
-				<Label>Applications</Label>
-				<Bold />
-			</GuiOption>
+			<Expander Header="Applications">
 
-			<GuiOption Type="CheckBox">
-				<Variable>App_MsOffice</Variable>
-				<Label>Microsoft Office</Label>
-				<HAlign>right</HAlign>
-				<Checked />
-			</GuiOption>
+				<GuiOption Type="CheckBox">
+					<Variable>App_MsOffice</Variable>
+					<Label>Microsoft Office</Label>
+					<HAlign>right</HAlign>
+					<Checked />
+				</GuiOption>
 
-			<GuiOption Type="CheckBox">
-				<Variable>App_MsAccess</Variable>
-				<Label>Microsoft Access</Label>
-				<HAlign>right</HAlign>
-			</GuiOption>
+				<GuiOption Type="CheckBox">
+					<Variable>App_MsAccess</Variable>
+					<Label>Microsoft Access</Label>
+					<HAlign>right</HAlign>
+				</GuiOption>
 
-			<GuiOption Type="CheckBox">
-				<Variable>App_MsVisio</Variable>
-				<Label>Microsoft Visio</Label>
-				<HAlign>right</HAlign>
-			</GuiOption>
+				<GuiOption Type="CheckBox">
+					<Variable>App_MsVisio</Variable>
+					<Label>Microsoft Visio</Label>
+					<HAlign>right</HAlign>
+				</GuiOption>
 
-			<GuiOption Type="CheckBox">
-				<Group>Group_PMO</Group>
-				<Group>Group_IT</Group>
-				<InactiveValue>No_Project</InactiveValue>
-				<Variable>App_MsProject</Variable>
-				<Label>Microsoft Project</Label>
-				<HAlign>right</HAlign>
-			</GuiOption>
+				<GuiOption Type="CheckBox">
+					<Group>Group_PMO</Group>
+					<Group>Group_IT</Group>
+					<InactiveValue>No_Project</InactiveValue>
+					<Variable>App_MsProject</Variable>
+					<Label>Microsoft Project</Label>
+					<HAlign>right</HAlign>
+				</GuiOption>
+			</Expander>
 		</Column>
 	</Page>
 </TsGui>

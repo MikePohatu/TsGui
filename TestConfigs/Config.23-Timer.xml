@@ -3,9 +3,34 @@
   <Width>600</Width>
 
   <Heading>
-		<Title>TsGui</Title>
-		<Text>Task Sequence GUI timeout example config</Text>
-	</Heading>
+    <!-- <Title>TsGui</Title>
+		<Text>Task Sequence GUI timeout example config</Text> -->
+    <Row>
+      <Column>
+        <Style>
+          <Label>
+            <Font>
+              <Color>White</Color>
+            </Font>
+          </Label>
+          
+          <Control>
+            <Font>
+              <Color>White</Color>
+            </Font>
+          </Control>
+        </Style>
+
+        <!-- The Timeout GuiOption will display the timeout information from the <Timeout> section
+        above. -->
+        <GuiOption Type="Timeout">
+          <Label>Timeout: </Label>
+          <ShowElapsed>TRUE</ShowElapsed> <!-- If you set ShowElapsed to FALSE the specific date set
+          in <At> will be displayed -->
+        </GuiOption>
+      </Column>
+    </Row>
+  </Heading>
 
 
   <!-- Timeout section sets time after which TsGui will forcibly close.
@@ -21,9 +46,12 @@
       <Milliseconds>0</Milliseconds>
     </After>
 
-    <IgnoreValidation>TRUE</IgnoreValidation> <!-- If you set this to FALSE, TsGui will not close if there are invalid values in the gui -->
-    <ResetOnActivity>FALSE</ResetOnActivity> <!-- Setting this to TRUE will restart the countdown set in <After> when a mouse click or key press is detected -->
-    <CancelOnTimeout>FALSE</CancelOnTimeout> <!-- Setting this to TRUE will cancel rather than finish TsGui -->
+    <IgnoreValidation>TRUE</IgnoreValidation> <!-- If you set this to FALSE, TsGui will not close if
+    there are invalid values in the gui -->
+    <ResetOnActivity>FALSE</ResetOnActivity> <!-- Setting this to TRUE will restart the countdown set
+    in <After> when a mouse click or key press is detected -->
+    <CancelOnTimeout>FALSE</CancelOnTimeout> <!-- Setting this to TRUE will cancel rather than finish
+    TsGui -->
   </Timeout>
 
   <Page>
@@ -38,12 +66,7 @@
         <!-- GuiOptions -->
         <GuiOption Type="ComputerName" />
 
-  
-        <!-- The Timeout GuiOption will display the timeout information from the <Timeout> section above. -->
-        <GuiOption Type="Timeout">
-          <Label>Timeout: </Label>
-          <ShowElapsed>TRUE</ShowElapsed> <!-- If you set ShowElapsed to FALSE the specific date set in <At> will be displayed -->
-        </GuiOption>
+
       </Column>
     </Row>
   </Page>

@@ -209,3 +209,7 @@ ModelManifest.xml
 TestConfigs/Reference/
 
 TestConfigs/Test/
+
+Utilities/artifact-signing.json
+
+Utilities/artifact-signing-current.json
