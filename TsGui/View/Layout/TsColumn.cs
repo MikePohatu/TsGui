@@ -77,7 +77,7 @@ namespace TsGui
             {
                 if (x.Name == "GuiOption")
                 {
-                    newOption = GuiFactory.CreateGuiOption(x, this);
+                    newOption = GuiFactory.CreateGuiOption(x, parent);
                     if (newOption == null) { continue; }
                     this._options.Add(newOption);
                     this.AddRow(newOption.UserControl);
