@@ -36,7 +36,7 @@ Function SignAssembliesInPath {
     if ($assemblies) {
         $signer = "$SignPath\signtool.exe"
         [Array]$signparams = "sign","/v","/d",$Description,"/du","https://20road.com","/tr",
-            "http://timestamp.acs.microsoft.com","/td","SHA256","/fd","SHA256","/dmdf","$PSScriptRoot\artifact-signing.json",
+            "http://timestamp.acs.microsoft.com","/td","SHA256","/fd","SHA256","/dmdf",$ArtifactSigningJsonPath,
             "/dlib", "$($env:LOCALAPPDATA)\Microsoft\MicrosoftArtifactSigningClientTools\Azure.CodeSigning.Dlib.dll"
         $signparams += $assemblies
 
